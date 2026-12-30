@@ -3,7 +3,6 @@ module org.toml.lang {
     requires consulo.language.impl;
     requires consulo.language.editor.api;
     requires consulo.language.code.style.api;
-    requires consulo.language.code.style.ui.api;
 
     requires consulo.application.api;
     requires consulo.code.editor.api;
