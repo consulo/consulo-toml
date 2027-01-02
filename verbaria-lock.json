@@ -3,11 +3,11 @@
   "project" : "consulo-toml",
   "projectVersion" : "master",
   "sourceLocale" : "en-US",
-  "generatedAt" : "2026-12-30T12:03:49.466961349Z",
+  "generatedAt" : "2027-01-02T11:15:48.364205398Z",
   "documents" : {
     "consulo.toml.TomlLocalize" : {
       "source" : {
-        "sig" : "661112eaa30370a5f8a319de120baf18"
+        "sig" : "369c4151adf69ba37d167507d8995c08"
       }
     }
   }
