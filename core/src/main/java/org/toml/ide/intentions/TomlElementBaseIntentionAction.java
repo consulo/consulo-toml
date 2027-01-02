@@ -5,10 +5,11 @@
 
 package org.toml.ide.intentions;
 
-import consulo.application.ApplicationManager;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.BaseElementAtCaretIntentionAction;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiElement;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -32,7 +33,7 @@ import jakarta.annotation.Nullable;
  *
  * @param <Ctx> The context type
  */
-public abstract class TomlElementBaseIntentionAction<Ctx> extends BaseElementAtCaretIntentionAction {
+public abstract class TomlElementBaseIntentionAction<Ctx> extends SingleFixIntentionTool {
 
     /**
      * Return null if the intention is not applicable, otherwise collect and return
@@ -44,23 +45,37 @@ public abstract class TomlElementBaseIntentionAction<Ctx> extends BaseElementAtC
     protected abstract void invoke(@Nonnull Project project, @Nonnull Editor editor, @Nonnull Ctx ctx);
 
     @Override
-    public final void invoke(@Nonnull Project project, @Nonnull Editor editor, @Nonnull PsiElement element) {
-        Ctx ctx = findApplicableContext(project, editor, element);
-        if (ctx == null) {
-            return;
-        }
-        invoke(project, editor, ctx);
+    @Nullable
+    protected final LocalizeValue getFixName(@Nonnull IntentionContext context) {
+        return findContext(context) == null ? null : getName();
     }
 
     @Override
-    public final boolean isAvailable(@Nonnull Project project, @Nonnull Editor editor, @Nonnull PsiElement element) {
-        checkReadAccessAllowed();
-        return findApplicableContext(project, editor, element) != null;
+    protected final void applyFix(@Nonnull IntentionContext context) {
+        Ctx ctx = findContext(context);
+        if (ctx == null) {
+            return;
+        }
+        invoke(context.project(), context.editor(), ctx);
     }
 
-    private static void checkReadAccessAllowed() {
-        if (!ApplicationManager.getApplication().isReadAccessAllowed()) {
-            throw new IllegalStateException("Needs read action");
+    /**
+     * Asks for the element to the right of the caret, then for the one to the left.
+     */
+    @Nullable
+    private Ctx findContext(@Nonnull IntentionContext context) {
+        if (!IntentionContext.canModify(context.file())) {
+            return null;
         }
+        PsiElement right = context.findLeaf();
+        if (right == null) {
+            return null;
+        }
+        Ctx ctx = findApplicableContext(context.project(), context.editor(), right);
+        if (ctx != null) {
+            return ctx;
+        }
+        PsiElement left = context.file().findElementAt(context.offset() - 1);
+        return left == null ? null : findApplicableContext(context.project(), context.editor(), left);
     }
 }
